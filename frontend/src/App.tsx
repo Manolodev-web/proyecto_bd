@@ -9,15 +9,15 @@ import FlotaModule from "./modules/3_flota/FlotaModule";
 import PersonalModule from "./modules/4_personal/PersonalModule";
 import AlmacenModule from "./modules/5_almacen/AlmacenModule";
 import SqlWorkbench from "./SqlWorkbench";
+import DefensaModule from "./modules/defensa/DefensaModule";
 
-export type ModuloId = "rutas" | "contenedores" | "flota" | "personal" | "almacen";
+export type ModuloId = "rutas" | "contenedores" | "flota" | "personal" | "almacen" | "defensa";
 
 export default function App() {
   const [modoOscuro, setModoOscuro] = useState<boolean>(() => {
     return localStorage.getItem("recoleccion_tema") === "dark";
   });
 
-  // Estado del entorno (Local o Docker)
   const [entorno, setEntorno] = useState<"local" | "docker">(() => {
     const guardado = localStorage.getItem("recoleccion_entorno");
     return (guardado as "local" | "docker") || "docker";
@@ -53,11 +53,9 @@ export default function App() {
     verificarBackend();
   }, [gestor, entorno]);
 
-  // Si estamos en la Consola SQL Workbench
   if (vistaActual === "sql_workbench") {
     return (
       <div className={`app-layout ${modoOscuro ? "" : "modo-claro"}`} style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
-        {/* Barra superior de retorno que incluye el botón de DOCKER / LOCAL */}
         <div style={{
           background: "#0F2C59",
           color: "#fff",
@@ -73,7 +71,6 @@ export default function App() {
               MODO DBA: Consola SQL Multigestor
             </span>
 
-            {/* BOTÓN CONMUTADOR DENTRO DEL WORKBENCH */}
             <button
               onClick={() => setEntorno(entorno === "local" ? "docker" : "local")}
               style={{
@@ -110,7 +107,6 @@ export default function App() {
     );
   }
 
-  // Vista Principal de Módulos
   return (
     <div className={`app-layout ${modoOscuro ? "" : "modo-claro"}`} style={{ height: "100vh", display: "flex", flexDirection: "column" }}>
       <Header
@@ -147,6 +143,28 @@ export default function App() {
               <button onClick={() => setModuloActivo("almacen")} style={{ display: "flex", alignItems: "center", gap: "10px", padding: "12px 14px", borderRadius: "8px", fontSize: "13px", fontWeight: 600, border: "none", cursor: "pointer", textAlign: "left", background: moduloActivo === "almacen" ? "#2563eb" : "transparent", color: "#fff" }}>
                 <span>📦</span> 5. Almacén y EPPs
               </button>
+
+              <div style={{ borderTop: "1px solid rgba(255,255,255,0.15)", margin: "6px 0" }} />
+
+              <button
+                onClick={() => setModuloActivo("defensa")}
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "10px",
+                  padding: "12px 14px",
+                  borderRadius: "8px",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  border: "none",
+                  cursor: "pointer",
+                  textAlign: "left",
+                  background: moduloActivo === "defensa" ? "#059669" : "rgba(5, 150, 105, 0.15)",
+                  color: moduloActivo === "defensa" ? "#ffffff" : "#34d399",
+                }}
+              >
+                <span>📋</span> Defensa: Ficha de Ruta
+              </button>
             </nav>
           </div>
 
@@ -164,6 +182,7 @@ export default function App() {
           {moduloActivo === "flota" && <FlotaModule gestor={gestor} />}
           {moduloActivo === "personal" && <PersonalModule gestor={gestor} />}
           {moduloActivo === "almacen" && <AlmacenModule gestor={gestor} />}
+          {moduloActivo === "defensa" && <DefensaModule gestor={gestor} />}
         </main>
       </div>
     </div>
